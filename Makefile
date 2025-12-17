@@ -17,20 +17,10 @@ start:
 	@echo "=========================================="
 	cd ./.dev && docker-compose up -d
 
-	pwd 
-
 	@echo "=========================================="
 	@echo "2. Criando componentes do LocalStack"
 	@echo "=========================================="
 	./.dev/cli/bootstrap-localstack.sh
-
-	@echo "=========================================="
-	@echo "3. Compilando e Iniciando Consumidor Go (Background)"
-	@echo "=========================================="
-	go build -o $(BUILD_TARGET) main.go
-	./$(BUILD_TARGET) $(CONSUMER_ACTION) &
-	@echo "PID do Consumidor (Background): $$!"
-	@echo "Você pode rodar 'make producer' em outro terminal."
 
 # Roda o Produtor Go
 producer:

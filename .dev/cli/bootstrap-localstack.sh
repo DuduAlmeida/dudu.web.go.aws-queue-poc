@@ -2,7 +2,7 @@
 
 # Configurações
 REGION="us-east-1"
-SQS_QUEUE_NAME="go-poc-queue"
+SQS_QUEUE_NAME="messages-queue"
 DYNAMODB_TABLE_NAME="Messages"
 ENDPOINT_URL="http://localhost:4566"
 

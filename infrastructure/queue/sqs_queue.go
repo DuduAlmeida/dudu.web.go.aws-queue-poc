@@ -2,8 +2,6 @@ package queue
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"sync"
 
@@ -29,13 +27,10 @@ func (s *SQSQueueAdapter) Publish(ctx context.Context, queueName string, msg que
 		return fmt.Errorf("error getting url: %s", err.Error())
 	}
 
-	dedupID := s.getDedupID(msg.ID, msg.Body)
-
 	_, err = s.client.SendMessage(ctx, &sqs.SendMessageInput{
-		QueueUrl:               aws.String(queueURL),
-		MessageBody:            aws.String(msg.Body),
-		MessageGroupId:         aws.String(msg.ID),
-		MessageDeduplicationId: &dedupID,
+		QueueUrl:       aws.String(queueURL),
+		MessageBody:    aws.String(msg.Body),
+		MessageGroupId: aws.String(msg.ID),
 	})
 	if err != nil {
 		return fmt.Errorf("failed to publish to SQS: %w", err)
@@ -106,14 +101,6 @@ func (s *SQSQueueAdapter) DeleteByMessageID(ctx context.Context, queueName strin
 	}
 
 	return err
-}
-
-func (s *SQSQueueAdapter) getDedupID(groupId, messageBody string) string {
-	data := groupId + ":" + messageBody
-
-	hash := sha256.Sum256([]byte(data))
-
-	return hex.EncodeToString(hash[:])
 }
 
 func (s *SQSQueueAdapter) getQueueURL(ctx context.Context, queueName string) (string, error) {

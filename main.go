@@ -43,7 +43,6 @@ func main() {
 		queue.Module,
 		services.Module,
 
-		// 2. Invocar a lógica baseada nos argumentos de linha de comando
 		fx.Invoke(func(lc fx.Lifecycle, messageService *services.MessageService, shutdown fx.Shutdowner) {
 			action := "consumer"
 			if len(os.Args) > 1 {
@@ -68,7 +67,7 @@ func main() {
 				// Modo Consumer
 				lc.Append(fx.Hook{
 					OnStart: func(ctx context.Context) error {
-						go messageService.Consumer(ctx)
+						messageService.Consumer(ctx)
 						return nil
 					},
 					OnStop: func(ctx context.Context) error {
