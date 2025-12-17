@@ -33,7 +33,7 @@ echo "----------------------------------------------------"
 
 # Listagem para verificação rápida
 # echo "Listando filas SQS:"
-# aws sqs list-queues
+# aws sqs list-queues --endpoint-url "$ENDPOINT_URL"
 
 # echo -e "\nListando tabelas DynamoDB:"
 # aws dynamodb list-tables
