@@ -6,10 +6,12 @@ import (
 	"os"
 	"strconv"
 
+	"github.com/DuduAlmeida/dudu.web.go.aws-queue-poc/app/services"
 	"github.com/DuduAlmeida/dudu.web.go.aws-queue-poc/config"
 	infraaws "github.com/DuduAlmeida/dudu.web.go.aws-queue-poc/infrastructure/aws"
+	"github.com/DuduAlmeida/dudu.web.go.aws-queue-poc/infrastructure/persistence"
 	"github.com/DuduAlmeida/dudu.web.go.aws-queue-poc/infrastructure/queue"
-	"github.com/DuduAlmeida/dudu.web.go.aws-queue-poc/internal/worker"
+
 	"go.uber.org/fx"
 )
 
@@ -37,11 +39,12 @@ func main() {
 			ProvideAppConfig,
 		),
 		infraaws.Module,
+		persistence.Module,
 		queue.Module,
-		worker.Module,
+		services.Module,
 
 		// 2. Invocar a lógica baseada nos argumentos de linha de comando
-		fx.Invoke(func(lc fx.Lifecycle, worker *worker.Worker, shutdown fx.Shutdowner) {
+		fx.Invoke(func(lc fx.Lifecycle, messageService *services.MessageService, shutdown fx.Shutdowner) {
 			action := "consumer"
 			if len(os.Args) > 1 {
 				action = os.Args[1]
@@ -55,7 +58,7 @@ func main() {
 				lc.Append(fx.Hook{
 					OnStart: func(ctx context.Context) error {
 						go func() {
-							worker.RunProducer(ctx, num)
+							messageService.Producer(ctx, num)
 							shutdown.Shutdown() // Fecha o app após produzir
 						}()
 						return nil
@@ -65,7 +68,7 @@ func main() {
 				// Modo Consumer
 				lc.Append(fx.Hook{
 					OnStart: func(ctx context.Context) error {
-						go worker.StartConsumer(ctx)
+						go messageService.Consumer(ctx)
 						return nil
 					},
 					OnStop: func(ctx context.Context) error {

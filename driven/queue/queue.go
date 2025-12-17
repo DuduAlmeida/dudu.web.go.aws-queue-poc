@@ -10,5 +10,5 @@ type Message struct {
 type Queue interface {
 	Publish(ctx context.Context, destiny string, msg Message) error
 	Consume(ctx context.Context, destiny string) (<-chan Message, error)
-	Ack(ctx context.Context, destiny string, msgID string) error
+	DeleteByMessageID(ctx context.Context, destiny string, msgID string) error
 }

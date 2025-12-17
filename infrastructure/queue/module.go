@@ -3,6 +3,7 @@ package queue
 import (
 	"context"
 
+	"github.com/DuduAlmeida/dudu.web.go.aws-queue-poc/driven/queue"
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
 	"go.uber.org/fx"
 )
@@ -14,6 +15,6 @@ var Module = fx.Module("queue",
 	),
 )
 
-func ProvideQueue(ctx context.Context, client *sqs.Client) Queue {
+func ProvideQueue(ctx context.Context, client *sqs.Client) queue.Queue {
 	return NewSQSQueueAdapter(client)
 }

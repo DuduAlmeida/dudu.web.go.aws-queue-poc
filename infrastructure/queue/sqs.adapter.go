@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"sync"
 
+	"github.com/DuduAlmeida/dudu.web.go.aws-queue-poc/driven/queue"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
 )
@@ -16,13 +17,13 @@ type SQSQueueAdapter struct {
 	receipts sync.Map
 }
 
-func NewSQSQueueAdapter(client *sqs.Client) Queue {
+func NewSQSQueueAdapter(client *sqs.Client) queue.Queue {
 	return &SQSQueueAdapter{
 		client: client,
 	}
 }
 
-func (s *SQSQueueAdapter) Publish(ctx context.Context, queueName string, msg Message) error {
+func (s *SQSQueueAdapter) Publish(ctx context.Context, queueName string, msg queue.Message) error {
 	queueURL, err := s.getQueueURL(ctx, queueName)
 	if err != nil {
 		return fmt.Errorf("error getting url: %s", err.Error())
@@ -42,8 +43,8 @@ func (s *SQSQueueAdapter) Publish(ctx context.Context, queueName string, msg Mes
 	return nil
 }
 
-func (s *SQSQueueAdapter) Consume(ctx context.Context, queueName string) (<-chan Message, error) {
-	out := make(chan Message)
+func (s *SQSQueueAdapter) Consume(ctx context.Context, queueName string) (<-chan queue.Message, error) {
+	out := make(chan queue.Message)
 
 	queueURL, err := s.getQueueURL(ctx, queueName)
 	if err != nil {
@@ -68,12 +69,12 @@ func (s *SQSQueueAdapter) Consume(ctx context.Context, queueName string) (<-chan
 				}
 
 				for _, sqsMsg := range output.Messages {
-					msg := Message{
+					msg := queue.Message{
 						ID:   *sqsMsg.MessageId,
 						Body: *sqsMsg.Body,
 					}
 
-					// Guardar o ReceiptHandle para poder deletar a mensagem no Ack
+					// Guardar o ReceiptHandle para poder deletar a mensagem no DeleteByMessageID
 					s.receipts.Store(msg.ID, *sqsMsg.ReceiptHandle)
 					out <- msg
 				}
@@ -84,7 +85,7 @@ func (s *SQSQueueAdapter) Consume(ctx context.Context, queueName string) (<-chan
 	return out, nil
 }
 
-func (s *SQSQueueAdapter) Ack(ctx context.Context, queueName string, msgID string) error {
+func (s *SQSQueueAdapter) DeleteByMessageID(ctx context.Context, queueName string, msgID string) error {
 	queueURL, err := s.getQueueURL(ctx, queueName)
 	if err != nil {
 		return fmt.Errorf("error getting url: %s", err.Error())

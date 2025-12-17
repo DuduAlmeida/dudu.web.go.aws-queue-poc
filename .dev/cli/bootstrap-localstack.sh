@@ -3,7 +3,7 @@
 # Configurações
 REGION="us-east-1"
 SQS_QUEUE_NAME="go-poc-queue"
-DYNAMODB_TABLE_NAME="GoAWSPoCTable"
+DYNAMODB_TABLE_NAME="Messages"
 ENDPOINT_URL="http://localhost:4566"
 
 echo "----------------------------------------------------"
