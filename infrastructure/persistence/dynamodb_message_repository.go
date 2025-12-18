@@ -3,6 +3,7 @@ package persistence
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/DuduAlmeida/dudu.web.go.aws-queue-poc/domain/message"
 	"github.com/DuduAlmeida/dudu.web.go.aws-queue-poc/shared/transform"
@@ -39,4 +40,30 @@ func (r *DynamoDBMessageRepository) Save(ctx context.Context, m *message.Message
 	}
 
 	return nil
+}
+
+func (r *DynamoDBMessageRepository) GetAll(ctx context.Context) (list message.MessageList, e error) {
+	list = message.MessageList{}
+
+	scanOutput, err := r.dynamoDB.Scan(ctx, &dynamodb.ScanInput{
+		TableName: aws.String(r.tableName),
+	})
+	if err != nil {
+		errorMessage := err.Error()
+		if strings.Contains(errorMessage, "not found") {
+			return list, nil
+		}
+
+		return list, err
+	}
+
+	for _, item := range scanOutput.Items {
+		message := transform.DynamoDBMapToStruct[message.Message](item)
+		if message == nil {
+			continue
+		}
+		list = append(list, *message)
+	}
+
+	return list, nil
 }

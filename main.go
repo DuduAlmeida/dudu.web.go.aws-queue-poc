@@ -15,29 +15,14 @@ import (
 	"go.uber.org/fx"
 )
 
-func ProvideAppConfig() *config.AppConfig {
-	return &config.AppConfig{
-		DynamoDB: config.DynamoDBConfig{
-			Region:   "us-east-1",
-			Endpoint: "http://localhost:4566",
-			MaxRetry: 10,
-		},
-		SQS: config.SQSConfig{
-			Region:   "us-east-1",
-			Endpoint: "http://localhost:4566",
-			MaxRetry: 10,
-		},
-	}
-}
-
 // --- Inicialização do App ---
 
 func main() {
 	app := fx.New(
 		fx.Provide(
 			context.Background,
-			ProvideAppConfig,
 		),
+		config.Module,
 		infraaws.Module,
 		persistence.Module,
 		queue.Module,

@@ -6,3 +6,5 @@ type Message struct {
 	MessageBody string
 	Source      string
 }
+
+type MessageList []Message
