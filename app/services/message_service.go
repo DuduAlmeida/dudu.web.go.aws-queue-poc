@@ -9,16 +9,15 @@ import (
 
 	"github.com/DuduAlmeida/dudu.web.go.aws-queue-poc/domain/message"
 	"github.com/DuduAlmeida/dudu.web.go.aws-queue-poc/driven/queue"
-	"github.com/DuduAlmeida/dudu.web.go.aws-queue-poc/shared/uuid"
 )
 
 type MessageService struct {
-	queue             queue.Queue
+	queue             queue.QueueRepository
 	messageRepository message.MessageRepository
 	queueName         string
 }
 
-func NewMessageService(queue queue.Queue, messageRepository message.MessageRepository) *MessageService {
+func NewMessageService(queue queue.QueueRepository, messageRepository message.MessageRepository) *MessageService {
 	return &MessageService{
 		queue:             queue,
 		queueName:         "messages-queue",
@@ -28,7 +27,7 @@ func NewMessageService(queue queue.Queue, messageRepository message.MessageRepos
 
 func (s *MessageService) Consumer(ctx context.Context) {
 	fmt.Println("[CONSUMER] start to process")
-	msgChan, err := s.queue.Consume(ctx, s.queueName)
+	msgChan, err := s.queue.ConsumeAsync(ctx, s.queueName)
 	if err != nil {
 		fmt.Printf("[CONSUMER] error consuming queue %s\n", err.Error())
 		return
@@ -73,10 +72,7 @@ func (s *MessageService) Consumer(ctx context.Context) {
 func (s *MessageService) Producer(ctx context.Context, num int) error {
 	log.Printf("[PRODUCER] sending %d messages...", num)
 	for i := 1; i <= num; i++ {
-		err := s.queue.Publish(ctx, s.queueName, queue.Message{
-			ID:   uuid.Generate(),
-			Body: fmt.Sprintf("Mensagem Fx #%d", i),
-		})
+		err := s.queue.Publish(ctx, s.queueName, queue.NewMessage(fmt.Sprintf("Mensagem Fx #%d", i)))
 		if err != nil {
 			log.Println(err)
 			return err

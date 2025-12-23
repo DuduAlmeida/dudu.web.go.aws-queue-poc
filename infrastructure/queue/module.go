@@ -15,6 +15,6 @@ var Module = fx.Module("queue",
 	),
 )
 
-func ProvideQueue(ctx context.Context, client *sqs.Client) queue.Queue {
+func ProvideQueue(ctx context.Context, client *sqs.Client) queue.QueueRepository {
 	return NewSQSQueueAdapter(client)
 }

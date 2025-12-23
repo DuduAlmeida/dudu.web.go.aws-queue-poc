@@ -15,7 +15,7 @@ type SQSQueueAdapter struct {
 	receipts sync.Map
 }
 
-func NewSQSQueueAdapter(client *sqs.Client) queue.Queue {
+func NewSQSQueueAdapter(client *sqs.Client) queue.QueueRepository {
 	return &SQSQueueAdapter{
 		client: client,
 	}
@@ -38,7 +38,7 @@ func (s *SQSQueueAdapter) Publish(ctx context.Context, queueName string, msg que
 	return nil
 }
 
-func (s *SQSQueueAdapter) Consume(ctx context.Context, queueName string) (<-chan queue.Message, error) {
+func (s *SQSQueueAdapter) ConsumeAsync(ctx context.Context, queueName string) (<-chan queue.Message, error) {
 	out := make(chan queue.Message)
 
 	queueURL, err := s.getQueueURL(ctx, queueName)
